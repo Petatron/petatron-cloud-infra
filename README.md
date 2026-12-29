@@ -4,14 +4,31 @@ Terraform for Petatron's AWS infrastructure.
 
 ## First-time setup
 
-Run once, by a person, after the AWS account exists. It needs an admin CLI profile named `petatron`.
+Run once, by a person, after the AWS account exists. It needs an admin CLI profile;
+the commands below use one named `petatron-admin`.
 
 1. Create the state bucket, CI roles, budget and audit trail, with state kept locally for now:
 
    ```bash
    cd bootstrap
-   export AWS_PROFILE=petatron
+   export AWS_PROFILE=petatron-admin
+   aws sso login
    terraform init
+   ```
+
+   AWS allows one GitHub OIDC provider per account. If `aws iam list-open-id-connect-providers`
+   already shows `token.actions.githubusercontent.com`, adopt it instead of creating it:
+
+   ```bash
+   ACCOUNT="$(aws sts get-caller-identity --query Account --output text)"
+   terraform import -var alert_email=<address> aws_iam_openid_connect_provider.github \
+     "arn:aws:iam::$ACCOUNT:oidc-provider/token.actions.githubusercontent.com"
+   ```
+
+   Importing makes Terraform own its audience list, so any older role that relies on a different
+   audience stops working. Then review the plan and apply it:
+
+   ```bash
    terraform apply -var alert_email=<address>
    ```
 
