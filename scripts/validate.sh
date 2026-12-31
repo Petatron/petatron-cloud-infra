@@ -22,3 +22,6 @@ for dir in modules/*/; do
   terraform -chdir="$dir" init -backend=false -input=false >/dev/null
   terraform -chdir="$dir" test
 done
+
+echo "== CloudFront functions"
+node --test modules/*/functions/*.test.mjs
