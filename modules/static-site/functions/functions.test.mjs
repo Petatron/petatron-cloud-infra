@@ -5,6 +5,8 @@ import { test } from 'node:test';
 function load(file, config) {
   const source = readFileSync(new URL(file, import.meta.url), 'utf8');
   assert.equal(source.split('__CONFIG__').length, 2, 'one config placeholder');
+  // CloudFront's runtime rejects for...of at load time, but Node accepts it.
+  assert.doesNotMatch(source, /\bfor\s*\([^)]*\sof\s/, 'for...of does not run on CloudFront');
   return new Function(source.replace('__CONFIG__', JSON.stringify(config)) + '\nreturn handler;')();
 }
 
